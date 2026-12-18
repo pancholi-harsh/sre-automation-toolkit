@@ -1,55 +1,57 @@
 🛠️ SRE Automation & Observability Toolkit
 
-A modular suite of Python and Bash infrastructure automation utilities built in an Ubuntu Server lab environment. Designed to simulate real-world Site Reliability Engineering (SRE) workflows—focusing on failure-mode detection, defensive scripting, automated remediation, and cloud hygiene.
+A modular suite of Python and Bash infrastructure reliability utilities engineered in an Ubuntu Server 24.04 LTS lab environment. This repository demonstrates defensive systems programming, automated failure-mode remediation, low-level Linux diagnostics, and cloud FinOps hygiene.
 
-📂 Repository Overview
+🏗️ System Architecture & Design Philosophy
 
+Rather than ad-hoc one-liners, every utility in this toolkit adheres to strict production reliability guardrails:
++-----------------------------------------------------------------------+
 
-#	Tool	Stack	Status	Core SRE Concept
+|                     OBSERVABILITY & DETECTION                         |
+|  [01. Log Parser] ---> [02. API Monitor] ---> [04. SSL/TLS Auditor]   |
++-----------------------------------+-----------------------------------+
+                                    | (Triggers Alert / Threshold)
+                                    v
++-----------------------------------------------------------------------+
+
+|                   AUTOMATED REMEDIATION & HYGIENE                     |
+|  [03. Disk/Inode Cleaner]  [05. Service Self-Healer]  [06. FinOps]    |
++-----------------------------------------------------------------------+
+
+• Idempotency & Non-Destructive Defaults: All state-mutating scripts default to --dry-run / --audit mode and require explicit --execute flags to modify filesystems or cloud resources.
+• Kernel & Descriptor Safety: Filesystem cleanup tools inspect active kernel file descriptors via lsof before unlinking files to prevent silent disk-space leaks ((deleted) open handles).
+• Cascading Failure Prevention: Auto-remediation daemons implement state-file cooldowns (circuit breakers) and exponential backoff to avoid CPU starvation during crash loops.
+• Structured Telemetry: Tools emit machine-readable JSON alongside human-readable CLI logs for seamless ingestion into downstream alerting pipelines.
+
+📂 Project Index & Deep-Dive Runbooks
+
+Click any project title below to view its dedicated Engineering Runbook, CLI flags, edge-case handling, and sample execution logs.
+
+ID	Project Runbook	Primary Stack & Internals	Failure Mode Addressed	Status
 01
-	Log Parser	Python (re, collections, json)	✅ Completed	Anomaly detection & structured incident reporting
+	High-Throughput Log Parser	Python (re, collections, mmap, json)	Silent HTTP 5xx spikes & multi-GB log triage bottlenecks	✅ Active
 02
-	API Health Monitor	Python (requests, urllib3, smtplib)	✅ Completed	Synthetics, exponential backoff & SLA latency tracking
+	API Health & Latency Monitor	Python (requests, urllib3, smtplib, time)	Transient network blips, TLS degradation & SLA latency breaches	✅ Active
 03
-	Disk & Inode Cleaner	Bash (df, du, lsof, cron)	🚧 In Progress	Filesystem hygiene & open file descriptor safety
+	Disk Space & Inode Cleaner	Bash (df -i, du, find, lsof, logrotate)	Filesystem saturation & inode exhaustion (ENOSPC)	🚧 Building
 04
-	SSL/TLS Expiry Checker	Python (ssl, socket, cryptography)	🚧 In Progress	X.509 certificate auditing & proactive alerting
+	SSL/TLS Certificate Auditor	Python (ssl, socket, cryptography, OpenSSL)	Outages caused by expired X.509 certs or SAN mismatches	🚧 Building
 05
-	Service Self-Healer	Bash (systemd, journalctl, ss)	🚧 In Progress	Automated remediation & restart circuit-breakers
+	Automated Service Self-Healer	Bash (systemd, journalctl, ss, pgrep)	Hung background daemons & unrecovered TCP socket drops	🚧 Building
 06
-	Cloud Resource Sweeper	Python (boto3, argparse)	🚧 In Progress	FinOps cost optimization & dry-run safety flags
+	Cloud Cost & Stale Sweeper	Python (boto3, ec2, elbv2, cloudwatch)	Orphaned EBS volumes, unassociated EIPs & zombie cloud spend	🚧 Building
+07
+	Network Socket & Packet Diag	Bash (ss, tcpdump, dig, ip route)	DNS resolution failures, port conflicts & dropped packets	✅ Active
 
 
-🚀 Quick Start & Usage
+⚙️ Lab Environment & Cross-Platform Setup
 
-
-Prerequisites
-
-• OS: Linux (Tested on Ubuntu Server 24.04 LTS)
-• Python: 3.10+ (pip install requests cryptography boto3)
-• Permissions: sudo privileges required for systemd and /var/log operations
-
-Example: Running the Log Parser
-
+• Target Runtime: Ubuntu Server 24.04 LTS (VMware Workstation Lab)
+• Python Version: Python 3.10+ (Standard library prioritized; minimal external dependencies)
+• Line-Ending Enforcement: Configured via .gitattributes (eol=lf) to guarantee POSIX compliance when authoring on Windows and deploying to Linux.
 bash
-cd 01-log-parser
-python3 log_parser.py --file sample.log --threshold 500 --output report.json
+# Clone repository and verify POSIX permissions
+git clone https://github.com/YOUR_USERNAME/automation-toolkit.git
+cd automation-toolkit
+chmod +x */*.sh
 Use code with caution.
-
-Example: Running the API Health Monitor
-
-bash
-cd 02-api-health-monitor
-python3 api_monitor.py --config config.json --retries 3
-Use code with caution.
-
-🛡️ Engineering Principles & Guardrails
-
-Every script in this repository is built around production safety practices:
-• Zero-Touch Dry Runs: Destructive cleanup scripts default to --audit / dry-run mode before executing deletions.
-• Descriptor Verification: Log rotation and cleanup utilities check lsof to ensure active processes do not lose file handles.
-• Circuit-Breaker Logic: Auto-restart watchdogs enforce cooldown timers to prevent infinite crash-loop CPU spikes.
-
-👨‍💻 Author
-
-Built as part of a continuous hands-on infrastructure and reliability engineering lab.

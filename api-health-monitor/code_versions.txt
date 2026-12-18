@@ -1,0 +1,94 @@
+Ping one website
+
+import requests
+
+url = "https://google.com"
+
+# Send a request to the website (wait max 5 seconds for an answer)
+response = requests.get(url, timeout=5)
+
+# Print the HTTP status code (200 means OK) and how fast it replied
+print("Website:", url)
+print("Status Code:", response.status_code)
+print("Response Time:", response.elapsed.total_seconds(), "seconds")
+
+Check multiple website
+
+import requests
+
+# A list of websites we want to monitor
+WEBSITES = [
+    "https://google.com",
+    "https://httpbin.org",  # Simulates a broken server
+    "https://httpbin.org"      # Simulates a slow server (takes 3 seconds)
+]
+
+MAX_RESPONSE_TIME = 2.0  # Anything slower than 2 seconds is a warning
+
+for url in WEBSITES:
+    try:
+        response = requests.get(url, timeout=5)
+        load_time = round(response.elapsed.total_seconds(), 2)
+
+        # Check 1: Is the website broken? (Anything other than 200 OK)
+        if response.status_code != 200:
+            print(f"❌ DOWN: {url} returned status {response.status_code}")
+        
+        # Check 2: Is the website too slow?
+        elif load_time > MAX_RESPONSE_TIME:
+            print(f"⚠️ SLOW: {url} took {load_time}s (Limit: {MAX_RESPONSE_TIME}s)")
+        
+        # Everything is fine
+        else:
+            print(f"✅ HEALTHY: {url} ({load_time}s)")
+
+    # What if the website doesn't exist or your Wi-Fi drops?
+    except requests.exceptions.RequestException as error:
+        print(f"🚨 CRITICAL: Could not reach {url}. Error: {error}")
+
+3. Complete script - Adding Alerter
+
+import requests
+
+WEBHOOK_URL = "PASTE_YOUR_WEBHOOK_URL_HERE"
+
+WEBSITES = [
+    "https://google.com",
+    "https://httpbin.org",
+    "https://httpbin.org"
+]
+
+MAX_RESPONSE_TIME = 2.0
+
+def send_alert(message):
+    # Skip sending if you haven't pasted a real webhook URL yet
+    if "PASTE_YOUR" in WEBHOOK_URL:
+        print(f"[Simulated Alert] {message}")
+        return
+
+    payload = {"content": message}  # Change "content" to "text" if using Slack
+    requests.post(WEBHOOK_URL, json=payload)
+
+# --- Main Monitoring Loop ---
+for url in WEBSITES:
+    try:
+        response = requests.get(url, timeout=5)
+        load_time = round(response.elapsed.total_seconds(), 2)
+
+        if response.status_code != 200:
+            alert_msg = f"❌ **API DOWN:** `{url}` returned HTTP {response.status_code}"
+            print(alert_msg)
+            send_alert(alert_msg)
+
+        elif load_time > MAX_RESPONSE_TIME:
+            alert_msg = f"⚠️ **API SLOW:** `{url}` took {load_time}s (Threshold: {MAX_RESPONSE_TIME}s)"
+            print(alert_msg)
+            send_alert(alert_msg)
+
+        else:
+            print(f"✅ HEALTHY: {url} ({load_time}s)")
+
+    except requests.exceptions.RequestException as error:
+        alert_msg = f"🚨 **CONNECTION FAILED:** Could not reach `{url}`"
+        print(alert_msg)
+        send_alert(alert_msg)

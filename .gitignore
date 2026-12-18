@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+# Secrets & Local Configs
+*secrets*
+*.pem
+*.key
+credentials.json
+
+# OS & Editor files
+.DS_Store
+.vscode/
+*.log

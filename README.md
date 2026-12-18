@@ -5,18 +5,6 @@ A modular suite of Python and Bash infrastructure reliability utilities engineer
 🏗️ System Architecture & Design Philosophy
 
 Rather than ad-hoc one-liners, every utility in this toolkit adheres to strict production reliability guardrails:
-+-----------------------------------------------------------------------+
-
-|                     OBSERVABILITY & DETECTION                         |
-|  [01. Log Parser] ---> [02. API Monitor] ---> [04. SSL/TLS Auditor]   |
-+-----------------------------------+-----------------------------------+
-                                    | (Triggers Alert / Threshold)
-                                    v
-+-----------------------------------------------------------------------+
-
-|                   AUTOMATED REMEDIATION & HYGIENE                     |
-|  [03. Disk/Inode Cleaner]  [05. Service Self-Healer]  [06. FinOps]    |
-+-----------------------------------------------------------------------+
 
 • Idempotency & Non-Destructive Defaults: All state-mutating scripts default to --dry-run / --audit mode and require explicit --execute flags to modify filesystems or cloud resources.
 • Kernel & Descriptor Safety: Filesystem cleanup tools inspect active kernel file descriptors via lsof before unlinking files to prevent silent disk-space leaks ((deleted) open handles).
